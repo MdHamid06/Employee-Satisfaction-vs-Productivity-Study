@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pickle
+from data_cleaning import clean_data
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.linear_model import LinearRegression
@@ -10,10 +11,10 @@ from xgboost import XGBRegressor
 from sklearn.feature_extraction import DictVectorizer
 
 
-def save_artifacts(model_object,filename):
+def save_artifacts(model_object, filename):
     model_path = f"./artifacts/{filename}.bin"
-    with open(model_path,'wb') as file:
-        pickle.dump(model,file)
+    with open(model_path, 'wb') as file:
+        pickle.dump(model_object, file)
 
 
 
@@ -33,6 +34,7 @@ def train_and_select_best_model(X, y, test_size=0.2, random_state=42):
     - best_params: Parameters of the fine-tuned model
     - best_score: Evaluation score of the fine-tuned model
     """
+    
     # Split the data into training and testing sets
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, random_state=random_state)
     vectorizer = DictVectorizer(sparse=True)
@@ -78,7 +80,7 @@ def train_and_select_best_model(X, y, test_size=0.2, random_state=42):
 
     # Select the best model based on R^2 score
     best_model_name = max(scores, key=lambda x: scores[x]["r2"])
-    best_model = models[best_model_name]
+    best_model = scores[best_model_name]["model"]
 
     print(f"Best Model: {best_model_name}")
 
@@ -92,7 +94,7 @@ def train_and_select_best_model(X, y, test_size=0.2, random_state=42):
         best_params = "No parameters to tune"
 
     # Evaluate the fine-tuned model
-    final_predictions = best_model.predict(X_test)
+    final_predictions = best_model.predict(X_test_tr)
     final_score = r2_score(y_test, final_predictions)
 
     return vectorizer,best_model, best_params, final_score
@@ -102,7 +104,7 @@ def train_and_select_best_model(X, y, test_size=0.2, random_state=42):
 
 FILE_PATH = './Data/Employee_data.csv'
 
-df = pd.read_csv(FILE_PATH)
+df = clean_data(FILE_PATH)
 features_not_required = [
     'Employee_ID',
     'Hire_Date',

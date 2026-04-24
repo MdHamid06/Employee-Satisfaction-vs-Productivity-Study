@@ -99,7 +99,6 @@ def result(score):
                            satisfaction_score=satisfaction_score,
                            satisfaction_icon=satisfaction_icon,
                            satisfaction_message=satisfaction_message)
-    
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=8000,debug=True)
