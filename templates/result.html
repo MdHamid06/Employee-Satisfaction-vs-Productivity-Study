@@ -3,188 +3,441 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Employee Satisfaction Score</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap">
+  <title>Employee Satisfaction Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* Main Body Styling */
+    :root {
+      --ink: #182033;
+      --muted: #667085;
+      --line: #d9e1ea;
+      --panel: #ffffff;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-light: #ccfbf1;
+      --accent: #f59e0b;
+      --low: #c2410c;
+      --mid: #d97706;
+      --high: #0f766e;
+      --shadow: 0 24px 74px rgba(15, 23, 42, 0.15);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
       margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: radial-gradient(circle, #f5f7fa, #c3cfe2);
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(245, 158, 11, 0.1)),
+        #eef3f7;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+
+    .result-shell {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
       overflow: hidden;
+      border: 1px solid rgba(217, 225, 234, 0.9);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
     }
 
-    /* Floating animated circles */
-    .background-circle {
-      position: absolute;
+    .score-panel {
+      padding: clamp(26px, 4vw, 42px);
+      color: #f7fffd;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.13), transparent 45%),
+        #102a2c;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 8px 10px;
+      border: 1px solid rgba(204, 251, 241, 0.32);
+      border-radius: 999px;
+      color: #ccfbf1;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      opacity: 0.15;
-      background: #a0c4ff;
-      animation: float 5s ease-in-out infinite alternate;
-    }
-    .circle1 { width: 200px; height: 200px; top: 20%; left: 10%; }
-    .circle2 { width: 300px; height: 300px; top: 70%; left: 75%; }
-
-    @keyframes float {
-      to { transform: translateY(-20px) translateX(-20px); }
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.16);
     }
 
-    /* Main Container Styling */
-    .container {
-      position: relative;
-      text-align: center;
-      padding: 20px;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 20px;
-      width: 800px;
-      height: 600px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 0;
+      color: #d8ece8;
+      line-height: 1.7;
+    }
+
+    .score-card {
+      margin-top: 34px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .score-card + .score-card {
+      margin-top: 16px;
+    }
+
+    .score-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      color: #b6d8d2;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .score-value {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .score-value strong {
+      font-size: clamp(4rem, 11vw, 6.4rem);
+      line-height: 0.92;
+      letter-spacing: 0;
+    }
+
+    .score-value span {
+      color: #b6d8d2;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .meter {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .meter-fill {
+      width: var(--score-width, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f97316, #f59e0b, #14b8a6);
+      transition: width 500ms ease;
+    }
+
+    .detail-panel {
+      padding: clamp(26px, 4vw, 42px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
-      color: #333;
-    }
-    h1 {
-      font-size: 2rem;
-      color: #4a90e2;
-      margin-bottom: 20px;
+      gap: 24px;
     }
 
-    /* Circular Satisfaction Meter */
-    .circle-meter {
-      width: 180px;
-      height: 180px;
-      background: conic-gradient(#4a90e2 var(--score, 0%), #e0e0e0 0%);
+    .status {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 999px;
+      color: var(--brand-dark);
+      background: var(--brand-light);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .status-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
       border-radius: 50%;
-      position: relative;
+      color: #ffffff;
+      background: var(--brand);
+      font-size: 0.78rem;
+    }
+
+    .message h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .message p {
+      margin: 0;
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .insight {
+      min-height: 118px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbfc;
+    }
+
+    .insight strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #344054;
+      font-size: 0.92rem;
+    }
+
+    .insight span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .actions {
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
       align-items: center;
-      margin-bottom: 15px;
-      transition: background 0.3s;
-    }
-    .circle-text {
-      font-size: 1.8rem;
-      color: #333;
-      font-weight: bold;
-    }
-    .icon {
-      font-size: 3rem;
-      color: #4a90e2;
-      transition: transform 0.3s;
-    }
-    .icon:hover { transform: scale(1.1); }
-
-    /* Satisfaction Message */
-    .satisfaction-message {
-      font-size: 2rem;
-      font-weight: 500;
-      color: #777;
-      margin-top: 10px;
-      transition: color 0.3s;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      text-decoration: none;
+      font-weight: 800;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
     }
 
-    /* Slider */
-    .slider-container {
-      width: 80%;
-      margin-top: 20px;
+    .btn-primary {
+      color: #ffffff;
+      background: var(--brand);
+      box-shadow: 0 14px 28px rgba(15, 118, 110, 0.24);
     }
-    #satisfactionSlider {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 10px;
-      background: #ddd;
-      border-radius: 5px;
-      outline: none;
-      cursor: pointer;
+
+    .btn-secondary {
+      color: var(--brand-dark);
+      background: #ffffff;
+      border-color: rgba(15, 118, 110, 0.28);
     }
-    #satisfactionSlider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      background: #4a90e2;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: background 0.3s;
+
+    .btn:hover,
+    .btn:focus {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: var(--brand-dark);
+      box-shadow: 0 16px 32px rgba(15, 118, 110, 0.31);
+    }
+
+    @media (max-width: 820px) {
+      .result-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .actions,
+      .btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- Background Circles -->
-  <div class="background-circle circle1"></div>
-  <div class="background-circle circle2"></div>
+  <main class="page">
+    <section class="result-shell" aria-label="Employee satisfaction result">
+      <div class="score-panel">
+        <div class="eyebrow"><span class="dot"></span>Prediction Complete</div>
+        <h1>Employee Satisfaction Result</h1>
+        <p class="lead">Use this prediction as an early signal for coaching, retention planning, and team support conversations.</p>
 
-  <!-- Main Container -->
-  <div class="container">
-    <h1>Employee Satisfaction score</h1>
+        <div class="score-card">
+          <div class="score-label">
+            <span>Predicted score</span>
+            <span>Scale: 1 to 5</span>
+          </div>
+          <div class="score-value">
+            <strong id="scoreValue">{{ "%.1f"|format(satisfaction_score) }}</strong>
+            <span>/ 5</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+        </div>
 
-    <!-- Circular Meter -->
-    <div id="circleMeter" class="circle-meter">
-      <div id="circleText" class="circle-text">3</div>
-    </div>
+        <div class="score-card">
+          <div class="score-label">
+            <span>Predicted productivity</span>
+            <span>Scale: 1 to 5</span>
+          </div>
+          <div class="score-value">
+            <strong id="productivityValue">{{ "%.1f"|format(productivity_score) }}</strong>
+            <span>/ 5</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div id="productivityFill" class="meter-fill"></div>
+          </div>
+        </div>
+      </div>
 
-    <!-- Satisfaction Icon -->
-    <div id="satisfactionIcon" class="icon">{{satisfaction_icon}}</div>
+      <div class="detail-panel">
+        <div id="statusBadge" class="status">
+          <span class="status-icon" aria-hidden="true">i</span>
+          <span id="statusText">Review signal</span>
+        </div>
 
-    <!-- Satisfaction Message -->
-    <div id="satisfactionMessage" class="satisfaction-message">{{satisfaction_message}}</div>
+        <div class="message">
+          <h2 id="messageTitle">{{ satisfaction_message }}</h2>
+          <p id="messageCopy">The model has converted the employee profile into a satisfaction estimate. Pair it with manager context before making people decisions.</p>
+        </div>
 
-    <!-- Slider Input -->
-    <div class="slider-container">
-    <div id="satisfaction" onload="updateSatisfaction()" hidden>{{satisfaction_score}}</div>
-  </div>
+        <div class="insight-grid">
+          <div class="insight">
+            <strong>Retention</strong>
+            <span id="retentionText">Identify whether this employee may need attention.</span>
+          </div>
+          <div class="insight">
+            <strong>Productivity</strong>
+            <span id="productivityText">Review the productivity estimate with workload context.</span>
+          </div>
+          <div class="insight">
+            <strong>Growth</strong>
+            <span>Review training, promotions, and performance context together.</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="/">Run another prediction</a>
+          <a class="btn btn-secondary" href="/demographics">View demographics</a>
+          <a class="btn btn-secondary" href="/" onclick="history.back(); return false;">Adjust inputs</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    function updateSatisfaction() {
-      const slider = document.getElementById("satisfaction");
-      const circleMeter = document.getElementById("circleMeter");
-      const circleText = document.getElementById("circleText");
-      const satisfactionIcon = document.getElementById("satisfactionIcon");
-      const satisfactionMessage = document.getElementById("satisfactionMessage");
-        // console.log(slider.innerText);
-      let score =parseFloat(slider.innerText);
-      circleText.innerText = score;
-        score = Math.round(score,0);
-      // Update circular meter fill
-      const fillPercentage = score * 20;
-      circleMeter.style.setProperty("--score", fillPercentage + "%");
+    const rawScore = Number({{ satisfaction_score|tojson }});
+    const score = Number.isFinite(rawScore) ? Math.max(1, Math.min(5, rawScore)) : 1;
+    const rounded = Math.round(score);
+    const width = (score / 5) * 100;
+    const rawProductivity = Number({{ productivity_score|tojson }});
+    const productivity = Number.isFinite(rawProductivity) ? Math.max(1, Math.min(5, rawProductivity)) : 1;
+    const productivityWidth = (productivity / 5) * 100;
+    const meterFill = document.getElementById("meterFill");
+    const productivityFill = document.getElementById("productivityFill");
+    const statusText = document.getElementById("statusText");
+    const statusBadge = document.getElementById("statusBadge");
+    const messageTitle = document.getElementById("messageTitle");
+    const messageCopy = document.getElementById("messageCopy");
+    const retentionText = document.getElementById("retentionText");
+    const productivityText = document.getElementById("productivityText");
 
-      // Set icon and message based on score
-      let message = "";
-      let icon = "";
-      switch(score) {
-        case 1:
-          message = "Very Unsatisfied";
-          icon = "😞";
-          break;
-        case 2:
-          message = "Not Satisfied";
-          icon = "😕";
-          break;
-        case 3:
-          message = "Content with the job!";
-          icon = "😊";
-          break;
-        case 4:
-          message = "Happy at work!";
-          icon = "😀";
-          break;
-        case 5:
-          message = "Absolutely Thrilled!";
-          icon = "😍";
-          break;
+    meterFill.style.setProperty("--score-width", width + "%");
+    productivityFill.style.setProperty("--score-width", productivityWidth + "%");
+
+    const states = {
+      1: {
+        label: "High attention",
+        title: "Very low satisfaction",
+        copy: "This prediction suggests the employee may need prompt support. Review workload, manager feedback, and recent changes carefully.",
+        retention: "Prioritize a check-in and look for preventable friction.",
+        color: "#c2410c",
+        background: "#ffedd5"
+      },
+      2: {
+        label: "Needs support",
+        title: "Below expected satisfaction",
+        copy: "The signal is below the healthy range. Look for workload pressure, recognition gaps, or growth blockers.",
+        retention: "Plan a focused support conversation soon.",
+        color: "#d97706",
+        background: "#fef3c7"
+      },
+      3: {
+        label: "Stable",
+        title: "Moderate satisfaction",
+        copy: "The score points to a steady employee experience. Keep watching workload, growth, and team connection.",
+        retention: "Maintain regular check-ins and development support.",
+        color: "#0f766e",
+        background: "#ccfbf1"
+      },
+      4: {
+        label: "Positive",
+        title: "Strong satisfaction",
+        copy: "This employee appears to be in a healthy zone. Reinforce the conditions that are working well.",
+        retention: "Keep momentum with recognition and growth opportunities.",
+        color: "#0f766e",
+        background: "#ccfbf1"
+      },
+      5: {
+        label: "Excellent",
+        title: "Exceptional satisfaction",
+        copy: "The model predicts a very positive experience. Capture what is working and use it to inform team practices.",
+        retention: "Study the success patterns that may help the wider team.",
+        color: "#0f766e",
+        background: "#ccfbf1"
       }
-      satisfactionMessage.innerText = message;
-      satisfactionIcon.innerText = icon;
-    }
+    };
 
-    // Initialize default satisfaction score
-    document.addEventListener("DOMContentLoaded", updateSatisfaction);
+    const current = states[rounded] || states[3];
+    statusText.textContent = current.label;
+    messageTitle.textContent = current.title;
+    messageCopy.textContent = current.copy;
+    retentionText.textContent = current.retention;
+    productivityText.textContent = productivity >= 4
+      ? "Productivity is predicted to be strong for this profile."
+      : productivity >= 3
+        ? "Productivity looks steady, with room to improve support or workload balance."
+        : "Productivity is predicted below target, so review workload and enablement signals.";
+    statusBadge.style.color = current.color;
+    statusBadge.style.background = current.background;
   </script>
 </body>
 </html>

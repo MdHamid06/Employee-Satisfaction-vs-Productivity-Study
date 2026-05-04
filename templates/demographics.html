@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Demographics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --ink: #182033;
+      --muted: #667085;
+      --line: #d9e1ea;
+      --panel: #ffffff;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-light: #ccfbf1;
+      --accent: #f59e0b;
+      --radius: 8px;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(245, 158, 11, 0.1)),
+        #eef3f7;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px clamp(18px, 4vw, 56px);
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid rgba(217, 225, 234, 0.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--brand), #155e75);
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.28);
+    }
+
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      color: var(--brand-dark);
+      background: var(--brand-light);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 34px auto 42px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .intro {
+      padding: 30px;
+      border-radius: var(--radius);
+      color: #f7fffd;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.13), transparent 46%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 42px),
+        #102a2c;
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 8px 10px;
+      border: 1px solid rgba(204, 251, 241, 0.32);
+      border-radius: 999px;
+      color: #ccfbf1;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.16);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.7rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .intro p {
+      margin: 18px 0 0;
+      color: #d8ece8;
+      line-height: 1.7;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      min-height: 128px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(217, 225, 234, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .summary-card strong {
+      display: block;
+      margin-top: 12px;
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      letter-spacing: 0;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart-card {
+      min-width: 0;
+      min-height: 386px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(217, 225, 234, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .chart-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .chart-head {
+      margin-bottom: 18px;
+    }
+
+    .chart-head h2 {
+      margin: 0 0 7px;
+      font-size: 1.18rem;
+      letter-spacing: 0;
+    }
+
+    .chart-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+    }
+
+    .wide .chart-wrap {
+      height: 340px;
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .page {
+        width: min(100% - 22px, 1180px);
+        margin-top: 18px;
+      }
+
+      .intro,
+      .chart-card {
+        padding: 20px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 14.5 9 19 20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span>Employee Demographics</span>
+    </div>
+    <nav class="nav" aria-label="Dashboard navigation">
+      <a href="/">Predict scores</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="intro">
+        <div class="eyebrow"><span class="pulse"></span>People Analytics</div>
+        <h1>Workforce demographics and productivity view.</h1>
+        <p>
+          Explore employee mix, attrition signal, satisfaction, productivity, and remote-work patterns from the dataset.
+        </p>
+      </div>
+
+      <div class="summary-grid" aria-label="Dataset summary">
+        <div class="summary-card">
+          <span>Total employees</span>
+          <strong>{{ "{:,}".format(summary.employees) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Departments</span>
+          <strong>{{ summary.departments }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Avg satisfaction</span>
+          <strong>{{ summary.avgSatisfaction }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Avg productivity</span>
+          <strong>{{ summary.avgProductivity }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-grid" aria-label="Demographic charts">
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Department Mix</h2>
+          <p>Employee count by department.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="departmentChart"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Gender Distribution</h2>
+          <p>Workforce representation by gender.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Age Bands</h2>
+          <p>Employee count across age ranges.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Education Level</h2>
+          <p>Highest education captured in the dataset.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="educationChart"></canvas></div>
+      </article>
+
+      <article class="chart-card wide">
+        <div class="chart-head">
+          <h2>Satisfaction and Productivity by Department</h2>
+          <p>Average HR outcome scores grouped by department.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="departmentMetricsChart"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Job Titles</h2>
+          <p>Role distribution across the workforce.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="jobChart"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h2>Active vs Resigned</h2>
+          <p>Current attrition status in the dataset.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="resignedChart"></canvas></div>
+      </article>
+
+      <article class="chart-card wide">
+        <div class="chart-head">
+          <h2>Remote Work Study</h2>
+          <p>Average satisfaction and productivity by remote work frequency.</p>
+        </div>
+        <div class="chart-wrap"><canvas id="remoteChart"></canvas></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const dashboard = {{ chart_payload|safe }};
+    const colors = ['#0f766e', '#f59e0b', '#155e75', '#c2410c', '#64748b', '#14b8a6', '#a16207', '#475569', '#22c55e'];
+
+    Chart.defaults.font.family = 'Inter, Arial, sans-serif';
+    Chart.defaults.color = '#667085';
+    Chart.defaults.plugins.legend.labels.boxWidth = 12;
+    Chart.defaults.plugins.legend.labels.boxHeight = 12;
+
+    function barChart(id, labels, values, label, horizontal = false) {
+      return new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: horizontal ? 'y' : 'x',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#edf2f7' } }
+          }
+        }
+      });
+    }
+
+    function doughnutChart(id, labels, values) {
+      return new Chart(document.getElementById(id), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderColor: '#ffffff',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    function groupedLineChart(id, labels, satisfaction, productivity) {
+      return new Chart(document.getElementById(id), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Satisfaction',
+              data: satisfaction,
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15, 118, 110, 0.12)',
+              tension: 0.32,
+              fill: true,
+              pointRadius: 4
+            },
+            {
+              label: 'Productivity',
+              data: productivity,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.12)',
+              tension: 0.32,
+              fill: true,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, suggestedMax: 5, grid: { color: '#edf2f7' } }
+          }
+        }
+      });
+    }
+
+    barChart('departmentChart', dashboard.departmentCounts.labels, dashboard.departmentCounts.values, 'Employees', true);
+    doughnutChart('genderChart', dashboard.genderCounts.labels, dashboard.genderCounts.values);
+    barChart('ageChart', dashboard.ageBands.labels, dashboard.ageBands.values, 'Employees');
+    doughnutChart('educationChart', dashboard.educationCounts.labels, dashboard.educationCounts.values);
+    groupedLineChart(
+      'departmentMetricsChart',
+      dashboard.departmentMetrics.labels,
+      dashboard.departmentMetrics.satisfaction,
+      dashboard.departmentMetrics.productivity
+    );
+    barChart('jobChart', dashboard.jobCounts.labels, dashboard.jobCounts.values, 'Employees', true);
+    doughnutChart('resignedChart', dashboard.resignedCounts.labels, dashboard.resignedCounts.values);
+    groupedLineChart(
+      'remoteChart',
+      dashboard.remoteMetrics.labels,
+      dashboard.remoteMetrics.satisfaction,
+      dashboard.remoteMetrics.productivity
+    );
+  </script>
+</body>
+</html>
